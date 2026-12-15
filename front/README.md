@@ -1,17 +1,12 @@
-# app
+# Про frontend часть
+Сие творение получило жизнь при помощи применения такой интересной связки как Dart + Flutter. Основная работа проходит в директории **windows**. Сейчас реализация идёт чисто под компьютеры. Стоит отметить, что Flutter может и в backend, но за эту часть отвечает другой человек со своими компеценциями. В первую очередь, flutter был выбран за счёт своей простоты, оптимизации и кросс-платформиности.
 
-A new Flutter project.
+# Про остальные директории
+Из остальных папок, основная часть работы будет проводиться в **lib**. Там располагаются данные для работы с визуализацией(например, цвета и шрифты). В остальном, на этапе начало разработки, оставшиеся папки не будут затронуты.
 
-## Getting Started
+# Будующее проекта
+Так как этот проект реализуется для учебной практики, которая началась 14.12.2026 и закончится 25.12.2026, то будет собрано приложение для Windows. Если во время практики предоставиться возможность по времени реализовать приложение под Linux, это будет неприменно реализовано. 
 
-This project is a starting point for a Flutter application.
+В будущем проект будет и дальше поддерживаться и поэтому оставшиеся платформы аолучат свою реализацию. Да, в том числе и Android платформа, а так же web.
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Так же, возможно, что в будующем этот проект станет полноценным тренажёром и даже получит различные достижения. Ну, согласитесь же, приятно обучаться, когда модули идут как игра. 
