@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'theme/app_colors.dart';
+import 'widgets/app_header.dart';
 
 void main() {
   runApp(const CyberSimApp());
@@ -8,7 +9,6 @@ void main() {
 class CyberSimApp extends StatelessWidget {
   const CyberSimApp({super.key});
 
-  // This widget is the root
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -21,26 +21,47 @@ class CyberSimApp extends StatelessWidget {
           surface: AppColors.bgSecondary,
         ),
         textTheme: ThemeData.dark().textTheme.apply(
-          bodyColor: AppColors.textPrimary,
-          displayColor: AppColors.textPrimary,
-        ),
+              bodyColor: AppColors.textPrimary,
+              displayColor: AppColors.textPrimary,
+            ),
       ),
-      home: const MyHomePage(),
+      home: const HomeScreen(),
     );
   }
 }
 
-class MyHomePage extends StatelessWidget {
-  const MyHomePage({super.key});
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _selectedNavIndex = 0;
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: Text(
-          "ИБ Симулятор Инцидентов",
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-        ),
+    return Scaffold(
+      body: Column(
+        children: [
+          AppHeader(
+            selectedIndex: _selectedNavIndex,
+            onNavTap: (index) {
+              setState(() {
+                _selectedNavIndex = index;
+              });
+            },
+          ),
+          Expanded(
+            child: Center(
+              child: Text(
+                'Выбран раздел: $_selectedNavIndex',
+                style: const TextStyle(fontSize: 20),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
