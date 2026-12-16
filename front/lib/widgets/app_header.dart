@@ -25,7 +25,7 @@ class AppHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
       child: Center(
         child: ConstrainedBox(
-          // Тот самый max-width: 1400px из твоего CSS
+          // TODO: Сделать анимацию для кнопок
           constraints: const BoxConstraints(maxWidth: 1400),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
