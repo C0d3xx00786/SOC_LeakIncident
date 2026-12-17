@@ -25,9 +25,19 @@ class IncidentCard extends StatelessWidget {
     }
   }
 
+  String _getSeverityLabel() {
+  switch (incident.severity) {
+    case IncidentSeverity.critical: return 'КРИТИЧЕСКИЙ';
+    case IncidentSeverity.high: return 'ВЫСОКИЙ';
+    case IncidentSeverity.medium: return 'СРЕДНИЙ';
+    case IncidentSeverity.low: return 'НИЗКИЙ';
+  }
+}
+
+
   @override
   Widget build(BuildContext context) {
-    final servityColor = _getServityColor();
+    final severityColor = _getServityColor();
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -35,7 +45,7 @@ class IncidentCard extends StatelessWidget {
         color: AppColors.bgSecondary,
         borderRadius: BorderRadius.circular(12),
         border: Border(
-          left: BorderSide(color: servityColor, width: 4),
+          left: BorderSide(color: severityColor, width: 4),
           top: const BorderSide(color: AppColors.border, width: 1),
           right: const BorderSide(color: AppColors.border, width: 1),
           bottom: const BorderSide(color: AppColors.border, width: 1),
@@ -45,7 +55,34 @@ class IncidentCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // TODO: добавить шапку карточки, заголовок, описание и кнопку
+          Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: severityColor.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                _getSeverityLabel(),
+                style: TextStyle(
+                  color: severityColor,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+
+            Text(
+              incident.timeAgo,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
           Text(incident.title),
         ],
       ),
