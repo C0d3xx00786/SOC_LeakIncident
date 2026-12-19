@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'theme/app_colors.dart';
 import 'widgets/app_header.dart';
+import 'models/incident.dart';
+import 'widgets/incident_card.dart';
 
 void main() {
   runApp(const CyberSimApp());
@@ -40,6 +42,33 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedNavIndex = 0;
 
+  final List<Incident> _incidents = const [
+    Incident(
+      id: '1',
+      title: 'SQL-инъекция на веб-сервере',
+      description: 'Обнаружена попытка эксплуатации уязвимости в параметре поиска',
+      timeAgo: '2 часа назад',
+      status: 'В работе',
+      severity: IncidentSeverity.critical,
+    ),
+    Incident(
+      id: '2',
+      title: 'Подозрительная активность в сети',
+      description: 'Аномальные исходящие соединения с внутреннего сервера',
+      timeAgo: '5 часов назад',
+      status: 'Новый',
+      severity: IncidentSeverity.high,
+    ),
+    Incident(
+      id: '3',
+      title: 'Фишинговая рассылка',
+      description: 'Массовая рассылка подозрительных писем сотрудникам',
+      timeAgo: '1 день назад',
+      status: 'Завершен',
+      severity: IncidentSeverity.medium,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,10 +83,74 @@ class _HomeScreenState extends State<HomeScreen> {
             },
           ),
           Expanded(
-            child: Center(
-              child: Text(
-                'Выбран раздел: $_selectedNavIndex',
-                style: const TextStyle(fontSize: 20),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1400),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Активные инциденты',
+                            style: TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          OutlinedButton(
+                            onPressed: () {
+                              // TODO: Переход на инцидент
+                            },
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.accent,
+                              side: const BorderSide(color: AppColors.accent),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 14,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: const Text('Все инциденты'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: IncidentCard(
+                                incident: _incidents[0],
+                                onActionTap: () => debugPrint('Открыт: ${_incidents[0].title}'),
+                              ),
+                            ),
+                            const SizedBox(width: 20),
+                            Expanded(
+                              child: IncidentCard(
+                                incident: _incidents[1],
+                                onActionTap: () => debugPrint('Открыт: ${_incidents[1].title}'),
+                              ),
+                            ),
+                            const SizedBox(width: 20),
+                            Expanded(
+                              child: IncidentCard(
+                                incident: _incidents[2],
+                                onActionTap: () => debugPrint('Открыт: ${_incidents[2].title}'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
