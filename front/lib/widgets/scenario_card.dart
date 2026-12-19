@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import '../theme/app_colors.dart';
 import '../models/scenario.dart';
+import '../theme/app_colors.dart';
 
 class ScenarioCard extends StatelessWidget {
   final Scenario scenario;
@@ -9,17 +9,17 @@ class ScenarioCard extends StatelessWidget {
   const ScenarioCard({
     super.key,
     required this.scenario,
-    required this.onStartTap
+    required this.onStartTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(20),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.bgSecondary,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border)
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,7 +35,7 @@ class ScenarioCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -43,7 +43,7 @@ class ScenarioCard extends StatelessWidget {
                 scenario.description,
                 style: const TextStyle(
                   fontSize: 13,
-                  color: AppColors.textSecondary
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
@@ -67,7 +67,7 @@ class ScenarioCard extends StatelessWidget {
                   foregroundColor: AppColors.bgPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadiusGeometry.circular(8)
+                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
                 child: const Text(
@@ -81,21 +81,18 @@ class ScenarioCard extends StatelessWidget {
       ),
     );
   }
-}
 
-Widget _buildTag(String text) {
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(
-      color: AppColors.bgTertiary,
-      borderRadius: BorderRadius.circular(4)
-    ),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontSize: 12,
-        color: AppColors.textSecondary
+  Widget _buildTag(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.bgTertiary,
+        borderRadius: BorderRadius.circular(4),
       ),
-    ),
-  );
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+      ),
+    );
+  }
 }

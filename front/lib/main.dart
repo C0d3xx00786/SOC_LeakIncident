@@ -3,6 +3,8 @@ import 'theme/app_colors.dart';
 import 'widgets/app_header.dart';
 import 'models/incident.dart';
 import 'widgets/incident_card.dart';
+import 'models/scenario.dart';
+import 'widgets/scenario_card.dart';
 
 void main() {
   runApp(const CyberSimApp());
@@ -68,6 +70,41 @@ class _HomeScreenState extends State<HomeScreen> {
       severity: IncidentSeverity.medium,
     ),
   ];
+
+  final List<Scenario> _scenarios = const [
+    Scenario(
+      id: 's1',
+      icon: '🔒',
+      title: 'Анализ вредоносного ПО',
+      description: 'Изучение и анализ образца вредоносного программного обеспечения',
+      level: 'Начальный',
+      duration: '45 мин',
+    ),
+    Scenario(
+      id: 's2',
+      icon: '🌐',
+      title: 'Реагирование на DDoS',
+      description: 'Действия при распределенной атаке типа "отказ в обслуживании"',
+      level: 'Средний',
+      duration: '60 мин',
+    ),
+    Scenario(
+      id: 's3',
+      icon: '🔍',
+      title: 'Форензика инцидента',
+      description: 'Расследование и сбор доказательств после компрометации системы',
+      level: 'Продвинутый',
+      duration: '90 мин',
+    ),
+    Scenario(
+      id: 's4',
+      icon: '📧',
+      title: 'Анализ фишинга',
+      description: 'Исследование фишинговых писем и определение векторов атаки',
+      level: 'Начальный',
+      duration: '30 мин',
+    ),
+    ];
 
   @override
   Widget build(BuildContext context) {
@@ -148,6 +185,71 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
+
+                      const SizedBox(height: 48),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Библиотека сценариев',
+                            style: TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          OutlinedButton(
+                            onPressed: () {},
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.accent,
+                              side: const BorderSide(color: AppColors.accent),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 14,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: const Text('Все сценарии'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: ScenarioCard(
+                                scenario: _scenarios[0],
+                                onStartTap: () => debugPrint('Старт: ${_scenarios[0].title}'),
+                              ),
+                            ),
+                            const SizedBox(width: 20),
+                            Expanded(
+                              child: ScenarioCard(
+                                scenario: _scenarios[1],
+                                onStartTap: () => debugPrint('Старт: ${_scenarios[1].title}'),
+                              ),
+                            ),
+                            const SizedBox(width: 20),
+                            Expanded(
+                              child: ScenarioCard(
+                                scenario: _scenarios[2],
+                                onStartTap: () => debugPrint('Старт: ${_scenarios[2].title}'),
+                              ),
+                            ),
+                            const SizedBox(width: 20),
+                            Expanded(
+                              child: ScenarioCard(
+                                scenario: _scenarios[3],
+                                onStartTap: () => debugPrint('Старт: ${_scenarios[3].title}'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
                     ],
                   ),
                 ),
