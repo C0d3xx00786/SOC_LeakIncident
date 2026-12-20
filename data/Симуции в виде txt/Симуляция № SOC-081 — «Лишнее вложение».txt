@@ -1,0 +1,236 @@
+# Симуляция № SOC-081 — «Лишнее вложение»
+
+**Уровень сложности:** Высокий
+
+---
+
+# Общая информация
+
+## Обстоятельства инцидента
+
+Во время дежурства аналитик SOC получил критическое оповещение DLP о завершённой внешней передаче
+пакета с названием `PX-8841` на SFTP-сервер `sftp.remservice.example`, используемый ООО «РемСервис».
+В составе пакета обнаружены два файла: `Service_Eligibility_2026-12.csv` и `Supporting_Notes.xlsx`.
+Оба файла доставлены внешнему получателю. Для данного SFTP-адреса применялся режим `AuditOnly`, поэтому передача не была заблокирована.
+
+---
+
+# ФАЗА 1. Осмотр цифровых улик
+
+## Улика № 1. `BI_REPORT_AUDIT`
+
+```text
+2026-12-18T16:50:04 BI-EXPORT INFO export.completed actor=CORP\d.belova session=sess-2b8f41c9 report="Service Eligibility" owner=CORP\d.belova export_id=EXP-8839 file=Service_Eligibility_2026-12.csv rows=642 size=184KB sha256=b139329ae4038dd5c8be80fac75d83651ad3d7ac76d9f98b01659bcf4a8f6e97 status=success
+2026-12-18T17:12:03 BI-WEBAPP INFO report.viewed actor=CORP\o.karpov report="Margin Exposure Q4" owner=CORP\d.belova view_mode=preview status=success
+2026-12-18T17:23:12 BI-QUERY INFO query.executed actor=CORP\m.orlov session=sess-6d2a95e3 report="Margin Exposure Q4" owner=CORP\d.belova query_id=QRY-4418 rows=1870 status=success
+2026-12-18T17:23:25 BI-EXPORT INFO export.completed actor=CORP\m.orlov session=sess-6d2a95e3 report="Margin Exposure Q4" owner=CORP\d.belova query_id=QRY-4418 export_id=EXP-8847 file=Customer_Margin_Exposure_Q4.xlsx rows=1870 size=1.6MB sha256=cb7dfe908e4a122d6bb9ec3a595aee1284f02f73ce94757ca04db765bff16375 status=success
+2026-12-18T17:26:41 BI-WEBAPP INFO report.viewed actor=CORP\d.belova report="Margin Exposure Q4" owner=CORP\d.belova view_mode=definition status=success
+```
+
+---
+
+## Улика № 2. `PARTNER_EXCHANGE_AUDIT`
+
+```text
+2026-12-18T16:52:16 INFO ObjectAdd Principal=svc_partner_xfer_api PackageID=PX-8841 ObjectID=OBJ-1001 File=Service_Eligibility_2026-12.csv SHA256=b139329ae4038dd5c8be80fac75d83651ad3d7ac76d9f98b01659bcf4a8f6e97 SourceHost=RDS-OPS-01 SourceIP=10.30.5.14 SourcePort=52110 RequestID=REQ-8841-A01 Result=Success
+2026-12-18T17:12:06 INFO PackageView Principal=svc_partner_xfer_api PackageID=PX-8841 SourceHost=RDS-OPS-01 SourceIP=10.30.5.14 SourcePort=52377 RequestID=REQ-8841-V01 Result=Success
+2026-12-18T17:29:13 INFO ConnectorTest Principal=svc_partner_xfer_api Connector=REM-SFTP-01 SourceHost=RDS-OPS-01 SourceIP=10.30.5.14 SourcePort=52702 RequestID=REQ-8841-T01 Result=Success
+2026-12-18T17:38:44 WARN ObjectAdd Principal=svc_partner_xfer_api PackageID=PX-8841 ObjectID=OBJ-1002 OriginalFile=Customer_Margin_Exposure_Q4.xlsx DisplayName=Supporting_Notes.xlsx SHA256=cb7dfe908e4a122d6bb9ec3a595aee1284f02f73ce94757ca04db765bff16375 SourceHost=RDS-OPS-01 SourceIP=10.30.5.14 SourcePort=51842 RequestID=REQ-8841-A02 Result=Success
+2026-12-18T17:45:02 INFO PackageSeal Principal=svc_partner_xfer_api PackageID=PX-8841 ObjectCount=2 Archive=PX-8841_2026-12-18.zip Result=Success
+```
+
+---
+
+## Улика № 3. `EDR_RDS_LOGS`
+
+```text
+2026-12-18T16:52:12 INFO NetworkConnect User=CORP\d.belova Host=RDS-OPS-01 RdpSession=RDP-441 Process=msedge.exe RemoteHost=partner-exchange.corp.local RemotePort=443 LocalPort=52110 Result=Success
+2026-12-18T17:12:02 INFO NetworkConnect User=CORP\o.karpov Host=RDS-OPS-01 RdpSession=RDP-447 Process=msedge.exe RemoteHost=partner-exchange.corp.local RemotePort=443 LocalPort=52377 Result=Success
+2026-12-18T17:23:25 INFO FileCreate User=CORP\m.orlov Host=RDS-OPS-01 RdpSession=RDP-452 Process=BIExport.exe Path=C:\Users\m.orlov\Downloads\Customer_Margin_Exposure_Q4.xlsx Size=1.6MB SHA256=cb7dfe908e4a122d6bb9ec3a595aee1284f02f73ce94757ca04db765bff16375 Result=Success
+2026-12-18T17:29:11 INFO NetworkConnect User=CORP\p.sidorov Host=RDS-OPS-01 RdpSession=RDP-450 Process=msedge.exe RemoteHost=partner-exchange.corp.local RemotePort=443 LocalPort=52702 Result=Success
+2026-12-18T17:38:39 INFO FileRead User=CORP\m.orlov Host=RDS-OPS-01 RdpSession=RDP-452 Process=msedge.exe Path=C:\Users\m.orlov\Downloads\Customer_Margin_Exposure_Q4.xlsx SHA256=cb7dfe908e4a122d6bb9ec3a595aee1284f02f73ce94757ca04db765bff16375 Action=FilePickerRead Result=Success
+2026-12-18T17:38:43 INFO NetworkConnect User=CORP\m.orlov Host=RDS-OPS-01 RdpSession=RDP-452 Process=msedge.exe RemoteHost=partner-exchange.corp.local RemotePort=443 LocalPort=51842 Result=Success
+```
+
+---
+
+## Улика № 4. `SFTP_GATEWAY_LOGS`
+
+```text
+2026-12-18T17:29:22 INFO AdminAction User=CORP\p.sidorov Action=CertificateStatusCheck Connector=REM-SFTP-01 Result=Success
+2026-12-18T17:45:03 INFO QueueReady ServiceAccount=svc_partner_xfer PackageID=PX-8841 Archive=PX-8841_2026-12-18.zip ObjectCount=2 Result=Success
+2026-12-18T18:00:02 INFO TransferStart ServiceAccount=svc_partner_xfer PackageID=PX-8841 Destination=sftp.remservice.example RemotePath=/incoming/2026-12/ Archive=PX-8841_2026-12-18.zip ArchiveSize=1.9MB SHA256=312f9f814cf415f8d68fa10c46622ed9f9557a7db571527ef0fd55c196fb663e
+2026-12-18T18:00:14 INFO TransferComplete ServiceAccount=svc_partner_xfer PackageID=PX-8841 Destination=sftp.remservice.example BytesSent=1992294 ExitCode=0 RemoteAcknowledgement=Received Result=Success
+```
+
+---
+
+## Улика № 5. `DLP_CONTENT_AUDIT`
+
+```text
+2026-12-18T18:00:07 INFO ArchiveInspect PackageID=PX-8841 Archive=PX-8841_2026-12-18.zip SHA256=312f9f814cf415f8d68fa10c46622ed9f9557a7db571527ef0fd55c196fb663e ObjectCount=2 Result=Success
+2026-12-18T18:00:08 INFO FileInspect PackageID=PX-8841 File=Service_Eligibility_2026-12.csv SHA256=b139329ae4038dd5c8be80fac75d83651ad3d7ac76d9f98b01659bcf4a8f6e97 Rows=642 Classification=PartnerApproved Match=No DeliveryStatus=Completed
+2026-12-18T18:00:09 WARN PolicyMatch PackageID=PX-8841 File=Supporting_Notes.xlsx SHA256=cb7dfe908e4a122d6bb9ec3a595aee1284f02f73ce94757ca04db765bff16375 Rows=1870 Match=CustomerNames,ContractPrices,Discounts,Margins Classification=Confidential Rule=External_Commercial_Data PolicyMode=AuditOnly Action=Audit DeliveryStatus=Completed
+2026-12-18T18:00:15 CRITICAL AlertRaised PackageID=PX-8841 Destination=sftp.remservice.example FilesDelivered=2 TransferStatus=Completed DLPEnforcement=AuditOnly Result=IncidentCreated
+```
+
+---
+
+# ФАЗА 2. Опрос фигурантов инцидента
+
+## Фигурант № 1. Михаил Орлов
+
+**Должность:** специалист по операционной аналитике отдела продаж
+
+**Результаты опроса:**
+	1. Михаил подтвердил, что состоит в группах `SG-SALES-ANALYTICS-READ` и `SG-PARTNER-OPS-UPLOAD`, поэтому имеет право запускать аналитические отчёты и добавлять файлы в Partner Exchange.
+	2. Он подтвердил, что 18 декабря запускал отчёт `Margin Exposure Q4` и экспортировал результат для внутренней задачи, поставленной Олегом Карповым.
+	3. Михаил заявил, что не добавлял коммерческий отчёт в пакет `PX-8841` и не выбирал для него отображаемое имя `Supporting_Notes.xlsx`.
+	4. По его словам, он открывал карточку пакета, но не изменял его состав. Дополнительный файл, предположил Михаил, мог попасть в очередь из ранее подготовленных материалов.
+	5. Михаил подтвердил, что пользовался `RDS-OPS-01` в течение дня, как и другие сотрудники отдела.
+	6. Он заявил, что не знает, почему журнал Partner Exchange не содержит имён пользователей и почему операции отражаются от имени `svc_partner_xfer_api`.
+
+---
+
+## Фигурант № 2. Дарья Белова
+
+**Должность:** BI-аналитик
+
+**Результаты опроса:**
+	1. Дарья подтвердила, что является владельцем и автором сохранённого BI-отчёта `Margin Exposure Q4`. По её словам, отчёт представляет собой запрос к базе данных, а экспортируемый Excel-файл создаётся заново при каждом запуске.
+	2. Она подтвердила, что в 16:50 сформировала `Service_Eligibility_2026-12.csv` и добавила его в пакет `PX-8841` для плановой передачи ООО «РемСервис», так как это её личная штатная задача, закреплённая только за ней.
+	3. Дарья подтвердила, что её имя может отображаться в свойствах коммерческого отчёта как владелец исходного BI-объекта, даже когда его запускает другой сотрудник.
+	4. Она заявила, что не запускала коммерческий отчёт в рассматриваемое время, не экспортировала `Customer_Margin_Exposure_Q4.xlsx` и не добавляла `Supporting_Notes.xlsx` в пакет.
+	5. Дарья подтвердила, что работала на `RDS-OPS-01` и использовала Partner Exchange для добавления разрешённого CSV.
+
+---
+
+## Фигурант № 3. Павел Сидоров
+
+**Должность:** инженер интеграционных систем
+
+**Результаты опроса:**
+	1. Павел подтвердил, что администрирует Partner Exchange и SFTP-подключение к ООО «РемСервис».
+	2. В день инцидента он проверял состояние сертификата и доступность SFTP-коннектора `REM-SFTP-01`; соответствующая операция завершилась успешно.
+	3. Павел пояснил, что действия пользователей в Partner Exchange обрабатываются серверной частью через общую интеграционную учётную запись `svc_partner_xfer_api`, а сама передача выполняется отдельной учётной записью `svc_partner_xfer` по расписанию.
+	4. По его словам, после закрытия пакета система автоматически формирует архив и отправляет его на внешний SFTP-сервер. Состав пакета определяется вложениями, добавленными до его закрытия.
+	5. Павел отрицает, что добавлял файлы в `PX-8841` или изменял состав пакета. Он утверждает, что его действия ограничивались проверкой подключения.
+
+---
+
+## Фигурант № 4. Олег Карпов
+
+**Должность:** коммерческий директор
+
+**Результаты опроса:**
+	1. Олег подтвердил, что поручил Михаилу подготовить отчёт о маржинальности клиентского портфеля для внутреннего квартального совещания.
+	2. Он подтвердил, что открывал `Margin Exposure Q4` в режиме просмотра, чтобы проверить состав показателей, но не экспортировал данные.
+	3. Олег заявил, что не поручал передавать коммерческий отчёт ООО «РемСервис» и не согласовывал включение такого файла в пакет `PX-8841`.
+	4. Он подтвердил, что просматривал карточку пакета Partner Exchange, поскольку ожидал увидеть в ней только файл с данными о техническом обслуживании.
+	5. Олег заявил, что не добавлял вложений в пакет и не имеет прав на изменение его состава.
+
+---
+
+# ФАЗА 3. Восстановление цепочки действий и итоговый отчёт SOC
+
+## Задание 1. Восстановление цепочки MITRE ATT&CK Enterprise
+
+Перед вами перемешанные строки, описывающие действия атакующего.
+Необходимо расположить их в правильной последовательности —
+от получения доступа до передачи информации за пределы организации.
+
+### Перемешанные строки
+
+**Строка А**
+- **ТЕХНИКА** — `T1048 — Exfiltration Over Alternative Protocol`
+- **ТАКТИКА** — Exfiltration
+- **ДЕЙСТВИЯ В ИНЦИДЕНТЕ** — Передаёт подготовленный пакет на внешний SFTP-сервер.
+
+**Строка Б**
+- **ТЕХНИКА** — `T1036 — Masquerading`
+- **ТАКТИКА** — Stealth
+- **ДЕЙСТВИЯ В ИНЦИДЕНТЕ** — Задаёт коммерческому файлу нейтральное отображаемое имя `Supporting_Notes.xlsx`.
+
+**Строка В**
+- **ТЕХНИКА** — `T1074.001 — Data Staged: Local Data Staging`
+- **ТАКТИКА** — Collection
+- **ДЕЙСТВИЯ В ИНЦИДЕНТЕ** — Сохраняет экспортированный отчёт на рабочей станции перед добавлением в пакет.
+
+**Строка Г**
+- **ТЕХНИКА** — `T1020 — Automated Exfiltration`
+- **ТАКТИКА** — Exfiltration
+- **ДЕЙСТВИЯ В ИНЦИДЕНТЕ** — Помещает файл в пакет, который система отправляет автоматически по расписанию.
+
+**Строка Д**
+- **ТЕХНИКА** — `T1213.006 — Data from Information Repositories: Databases`
+- **ТАКТИКА** — Collection
+- **ДЕЙСТВИЯ В ИНЦИДЕНТЕ** — Получает коммерческие сведения из базы данных через BI-отчёт.
+
+### Правильная последовательность и разбор
+
+| Строка | Техника | Тактика | Что происходит |
+|---|---|---|---|
+| Д | T1213.006 — Data from Information Repositories: Databases | Collection | Получает сведения из базы через BI. |
+| В | T1074.001 — Local Data Staging | Collection | Сохраняет выгрузку локально. |
+| Б | T1036 — Masquerading | Stealth | Меняет отображаемое имя файла. |
+| Г | T1020 — Automated Exfiltration | Exfiltration | Добавляет файл в автоматическую очередь передачи. |
+| А | T1048 — Exfiltration Over Alternative Protocol | Exfiltration | Пакет уходит на внешний SFTP-сервер. |
+
+**Правильная последовательность: Д → В → Б → Г → А.**
+
+---
+
+## Задание 2. Выбор итогового отчёта SOC
+
+На основании цифровых улик и результатов опроса выберите наиболее обоснованный вариант итогового отчёта SOC.
+Для выбранного варианта определите, какие меры реагирования необходимо выполнить.
+
+### Вариант А. Несанкционированная передача, связанная с действиями BI-аналитика
+
+Аналитик установил, что Дарья является владельцем BI-отчёта `Margin Exposure Q4`, сформировала разрешённый файл для партнёра и работала с пакетом `PX-8841`. Её имя также связано с метаданными коммерческого отчёта, а её пользовательская сессия обращалась к Partner Exchange в день передачи. Серверный журнал фиксирует действия через техническую учётную запись, поэтому основную версию следует строить на роли Дарьи в подготовке отчёта и пакета.
+
+**Решение:**
+	- Классифицировать событие как несанкционированную внешнюю передачу с вероятной причастностью Дарьи.
+	- Временно ограничить её права на экспорт коммерческих отчётов и добавление файлов в Partner Exchange до завершения проверки.
+	- Сохранить BI-аудит, журналы RDS и Partner Exchange, а также запросить у партнёра подтверждение получения и удаления файла.
+
+**Неверный вариант.**
+
+---
+
+### Вариант Б. Несанкционированная передача через служебную интеграционную учётную запись
+
+Аналитик установил, что пакет `PX-8841` был отправлен технической учётной записью `svc_partner_xfer`, а действия с пакетом обрабатывались через `svc_partner_xfer_api`. Павел администрирует интеграцию и проверял SFTP-коннектор незадолго до отправки. Его учётная запись присутствует в журналах RDS и шлюза, а административные полномочия позволяют управлять настройками сервиса. Следует проверить версию о его участии в добавлении коммерческого файла.
+
+**Решение:**
+	- Классифицировать событие как несанкционированное использование интеграционного сервиса с вероятной причастностью Павла.
+	- Временно ограничить административный доступ Павла к Partner Exchange и проверить операции с техническими учётными записями.
+	- Сохранить журналы SFTP-шлюза и Partner Exchange, а также запросить у партнёра подтверждение получения и удаления файла.
+
+**Неверный вариант.**
+
+---
+
+### Вариант В. Несанкционированная передача коммерческого отчёта с использованием штатного канала
+
+Аналитик установил, что Михаил экспортировал коммерческий отчёт, а его хеш совпадает с хешем дополнительного объекта в пакете `PX-8841`. Журнал Partner Exchange фиксирует добавление объекта с исходного порта `51842`; EDR связывает тот же порт и время с браузером в RDP-сессии Михаила. SFTP и DLP подтверждают, что содержащий коммерческие сведения файл был доставлен внешнему получателю, тогда как операции других сотрудников с пакетом проходили через иные порты.
+
+**Решение:**
+	- Классифицировать инцидент как успешную несанкционированную передачу коммерческой информации, инициированную Михаилом.
+	- Приостановить его права на экспорт соответствующих данных и изменение пакетов Partner Exchange, сохранив артефакты его RDP-сессии.
+	- Запросить у ООО «РемСервис» изоляцию и удаление полученного файла, получить подтверждение и проверить дальнейший доступ к нему.
+
+**Правильный вариант.**
+
+---
+
+### Вариант Г. Несанкционированная передача по распоряжению коммерческого директора
+
+Аналитик установил, что Олег запрашивал подготовку отчёта о маржинальности, просматривал его в BI и открывал карточку пакета `PX-8841` перед отправкой. Его действия предшествовали добавлению дополнительного файла, а сам пакет предназначался внешнему партнёру. Поскольку серверный аудит не содержит имени пользователя, следует проверить версию, что Олег инициировал включение коммерческих сведений в передачу, а остальные сотрудники выполняли отдельные рабочие операции.
+
+**Решение:**
+	- Классифицировать событие как несанкционированную внешнюю передачу с вероятной организацией со стороны Олега.
+	- Временно ограничить его возможность инициировать внешние передачи коммерческих отчётов и проверить выданные им поручения.
+	- Сохранить историю просмотра пакета и BI-аудит, а также запросить у партнёра подтверждение получения и удаления файла.
+
+**Неверный вариант.**
