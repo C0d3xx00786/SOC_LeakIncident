@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../models/scenario.dart';
 import '../theme/app_colors.dart';
 
@@ -41,6 +42,8 @@ class ScenarioCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 scenario.description,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,

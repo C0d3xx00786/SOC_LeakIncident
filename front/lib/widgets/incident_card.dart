@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_colors.dart';
 import '../models/incident.dart';
 
@@ -26,14 +27,17 @@ class IncidentCard extends StatelessWidget {
   }
 
   String _getSeverityLabel() {
-  switch (incident.severity) {
-    case IncidentSeverity.critical: return 'КРИТИЧЕСКИЙ';
-    case IncidentSeverity.high: return 'ВЫСОКИЙ';
-    case IncidentSeverity.medium: return 'СРЕДНИЙ';
-    case IncidentSeverity.low: return 'НИЗКИЙ';
+    switch (incident.severity) {
+      case IncidentSeverity.critical:
+        return 'КРИТИЧЕСКИЙ';
+      case IncidentSeverity.high:
+        return 'ВЫСОКИЙ';
+      case IncidentSeverity.medium:
+        return 'СРЕДНИЙ';
+      case IncidentSeverity.low:
+        return 'НИЗКИЙ';
+    }
   }
-}
-
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +64,10 @@ class IncidentCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: severityColor.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(4),
@@ -95,6 +102,8 @@ class IncidentCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 incident.description,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,
@@ -102,14 +111,17 @@ class IncidentCard extends StatelessWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 20),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.bgTertiary,
                   borderRadius: BorderRadius.circular(4),
@@ -128,7 +140,10 @@ class IncidentCard extends StatelessWidget {
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.accent,
                   foregroundColor: AppColors.bgPrimary,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),

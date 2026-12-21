@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'models/incident.dart';
+import 'models/scenario.dart';
+import 'models/soc_simulation.dart';
+import 'screens/simulation_screen.dart';
 import 'theme/app_colors.dart';
 import 'widgets/app_header.dart';
-import 'models/incident.dart';
 import 'widgets/incident_card.dart';
-import 'models/scenario.dart';
 import 'widgets/scenario_card.dart';
-import 'screens/simulation_screen.dart';
 
 void main() {
   runApp(const CyberSimApp());
@@ -36,6 +37,14 @@ class CyberSimApp extends StatelessWidget {
   }
 }
 
+// Вспомогательный класс для связки загруженной симуляции и пути к её файлу
+class LoadedSimItem {
+  final String assetPath;
+  final SocSimulation simulation;
+
+  const LoadedSimItem({required this.assetPath, required this.simulation});
+}
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -45,240 +54,245 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedNavIndex = 0;
+  final ScrollController _scrollController = ScrollController();
 
-  final List<Incident> _incidents = const [
-    Incident(
-      id: '1',
-      title: 'SQL-инъекция на веб-сервере',
-      description:
-          'Обнаружена попытка эксплуатации уязвимости в параметре поиска',
-      timeAgo: '2 часа назад',
-      status: 'В работе',
-      severity: IncidentSeverity.critical,
-    ),
-    Incident(
-      id: '2',
-      title: 'Подозрительная активность в сети',
-      description: 'Аномальные исходящие соединения с внутреннего сервера',
-      timeAgo: '5 часов назад',
-      status: 'Новый',
-      severity: IncidentSeverity.high,
-    ),
-    Incident(
-      id: '3',
-      title: 'Фишинговая рассылка',
-      description: 'Массовая рассылка подозрительных писем сотрудникам',
-      timeAgo: '1 день назад',
-      status: 'Завершен',
-      severity: IncidentSeverity.medium,
-    ),
+  final List<String> _assetPaths = const [
+    ////'data/soc_014.json',
+    ////'data/soc_026.json',
+    ////'data/soc_054.json',
+    ////'data/soc_074.json',
+    ////'data/soc_081.json',
+    'data/SOC-014.json',
+    'data/SOC-026.json',
+    'data/SOC-054.json',
+    'data/SOC-074.json',
+    'data/SOC-081.json',
   ];
 
-  final List<Scenario> _scenarios = const [
-    Scenario(
-      id: 's1',
-      icon: '🔒',
-      title: 'Анализ вредоносного ПО',
-      description:
-          'Изучение и анализ образца вредоносного программного обеспечения',
-      level: 'Начальный',
-      duration: '45 мин',
-    ),
-    Scenario(
-      id: 's2',
-      icon: '🌐',
-      title: 'Реагирование на DDoS',
-      description:
-          'Действия при распределенной атаке типа "отказ в обслуживании"',
-      level: 'Средний',
-      duration: '60 мин',
-    ),
-    Scenario(
-      id: 's3',
-      icon: '🔍',
-      title: 'Форензика инцидента',
-      description:
-          'Расследование и сбор доказательств после компрометации системы',
-      level: 'Продвинутый',
-      duration: '90 мин',
-    ),
-    Scenario(
-      id: 's4',
-      icon: '📧',
-      title: 'Анализ фишинга',
-      description: 'Исследование фишинговых писем и определение векторов атаки',
-      level: 'Начальный',
-      duration: '30 мин',
-    ),
-  ];
+  List<LoadedSimItem> _loadedSims = [];
+  bool _isLoading = true;
+
+  final Map<String, int> _completedScores = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAllSimulations();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadAllSimulations() async {
+    final List<LoadedSimItem> result = [];
+    for (final path in _assetPaths) {
+      try {
+        final sim = await SocSimulation.loadFromAsset(path);
+        result.add(LoadedSimItem(assetPath: path, simulation: sim));
+      } catch (e) {
+        debugPrint('Не удалось загрузить $path: $e');
+      }
+    }
+    setState(() {
+      _loadedSims = result;
+      _isLoading = false;
+    });
+  }
+
+  Future<void> _openSimulation(LoadedSimItem item) async {
+    final score = await Navigator.push<int>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SimulationScreen(assetPath: item.assetPath),
+      ),
+    );
+
+    if (score != null) {
+      setState(() {
+        _completedScores[item.simulation.simulationNumber] = score;
+      });
+    }
+  }
+
+  void _onNavTap(int index) {
+    setState(() => _selectedNavIndex = index);
+    final targetOffset = index == 0 ? 0.0 : (index == 1 ? 420.0 : 950.0);
+    _scrollController.animateTo(
+      targetOffset,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  IncidentSeverity _mapDifficultyToSeverity(String difficulty) {
+    switch (difficulty.toLowerCase()) {
+      case 'высокий':
+        return IncidentSeverity.critical;
+      case 'средний':
+        return IncidentSeverity.medium;
+      default:
+        return IncidentSeverity.low;
+    }
+  }
+
+  // * пускай будут эмодзи
+  String _getScenarioIcon(String simNumber) {
+    switch (simNumber) {
+      case 'SOC-014':
+        return '🕵️';
+      case 'SOC-026':
+        return '📤';
+      case 'SOC-054':
+        return '🎭';
+      case 'SOC-074':
+        return '💻';
+      case 'SOC-081':
+        return '📎';
+      default:
+        return '🛡️';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    // TODO: Добавить блок статистики и отправлять средний бал
+    double avgScore = 0;
+    if (_completedScores.isNotEmpty) {
+      final sum = _completedScores.values.reduce((a, b) => a + b);
+      avgScore = sum / _completedScores.length;
+    }
+
     return Scaffold(
       body: Column(
         children: [
-          AppHeader(
-            selectedIndex: _selectedNavIndex,
-            onNavTap: (index) {
-              setState(() {
-                _selectedNavIndex = index;
-              });
-            },
-          ),
+          AppHeader(selectedIndex: _selectedNavIndex, onNavTap: _onNavTap),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1400),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Активные инциденты',
-                            style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          OutlinedButton(
-                            onPressed: () {
-                              // TODO: Переход на инцидент
-                            },
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.accent,
-                              side: const BorderSide(color: AppColors.accent),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 14,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            child: const Text('Все инциденты'),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: _isLoading
+                ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.accent),
+                  )
+                : SingleChildScrollView(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 32,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1400),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Пример для первой карточки инцидента:
-                            Expanded(
-                              child: IncidentCard(
-                                incident: _incidents[0],
-                                onActionTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const SimulationScreen(
-                                            assetPath: 'data/SOC-014.json',
-                                          ),
-                                    ),
-                                  );
-                                },
+                            const Text(
+                              'Активные инциденты',
+                              style: TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                            const SizedBox(width: 20),
-                            Expanded(
-                              child: IncidentCard(
-                                incident: _incidents[1],
-                                onActionTap: () => debugPrint(
-                                  'Открыт: ${_incidents[1].title}',
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 20),
-                            Expanded(
-                              child: IncidentCard(
-                                incident: _incidents[2],
-                                onActionTap: () => debugPrint(
-                                  'Открыт: ${_incidents[2].title}',
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                            const SizedBox(height: 24),
+                            if (_loadedSims.isEmpty)
+                              const Text(
+                                'Не найдены JSON-файлы в папке data/. Проверьте имена файлов.',
+                                style: TextStyle(color: AppColors.critical),
+                              )
+                            else
+                              IntrinsicHeight(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: List.generate(
+                                    _loadedSims.length > 3
+                                        ? 3
+                                        : _loadedSims.length,
+                                    (index) {
+                                      final item = _loadedSims[index];
+                                      final sim = item.simulation;
+                                      final score =
+                                          _completedScores[sim
+                                              .simulationNumber];
 
-                      const SizedBox(height: 48),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Библиотека сценариев',
-                            style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          OutlinedButton(
-                            onPressed: () {},
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.accent,
-                              side: const BorderSide(color: AppColors.accent),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 14,
+                                      final incidentModel = Incident(
+                                        id: sim.simulationNumber,
+                                        title:
+                                            '${sim.simulationNumber}: ${sim.title}',
+                                        description: sim.circumstances,
+                                        timeAgo: sim.difficulty,
+                                        status: score != null
+                                            ? 'Завершён ($score б.)'
+                                            : 'Требует анализа',
+                                        severity: _mapDifficultyToSeverity(
+                                          sim.difficulty,
+                                        ),
+                                      );
+
+                                      return Expanded(
+                                        child: Padding(
+                                          padding: EdgeInsets.only(
+                                            right: index < 2 ? 20 : 0,
+                                          ),
+                                          child: IncidentCard(
+                                            incident: incidentModel,
+                                            onActionTap: () =>
+                                                _openSimulation(item),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
                               ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            child: const Text('Все сценарии'),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: ScenarioCard(
-                                scenario: _scenarios[0],
-                                onStartTap: () =>
-                                    debugPrint('Старт: ${_scenarios[0].title}'),
-                              ),
-                            ),
-                            const SizedBox(width: 20),
-                            Expanded(
-                              child: ScenarioCard(
-                                scenario: _scenarios[1],
-                                onStartTap: () =>
-                                    debugPrint('Старт: ${_scenarios[1].title}'),
+
+                            const SizedBox(height: 48),
+
+                            const Text(
+                              'Библиотека сценариев',
+                              style: TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                            const SizedBox(width: 20),
-                            Expanded(
-                              child: ScenarioCard(
-                                scenario: _scenarios[2],
-                                onStartTap: () =>
-                                    debugPrint('Старт: ${_scenarios[2].title}'),
-                              ),
+                            const SizedBox(height: 24),
+                            Wrap(
+                              spacing: 20,
+                              runSpacing: 20,
+                              children: _loadedSims.map((item) {
+                                final sim = item.simulation;
+                                final score =
+                                    _completedScores[sim.simulationNumber];
+
+                                final scenarioModel = Scenario(
+                                  id: sim.simulationNumber,
+                                  icon: _getScenarioIcon(sim.simulationNumber),
+                                  title:
+                                      '${sim.simulationNumber} — ${sim.title}',
+                                  description: sim.circumstances,
+                                  level: sim.difficulty,
+                                  duration: score != null
+                                      ? 'Пройдено: $score/100'
+                                      : '3 фазы',
+                                );
+
+                                return SizedBox(
+                                  width: 330,
+                                  height: 310,
+                                  child: ScenarioCard(
+                                    scenario: scenarioModel,
+                                    onStartTap: () => _openSimulation(item),
+                                  ),
+                                );
+                              }).toList(),
                             ),
-                            const SizedBox(width: 20),
-                            Expanded(
-                              child: ScenarioCard(
-                                scenario: _scenarios[3],
-                                onStartTap: () =>
-                                    debugPrint('Старт: ${_scenarios[3].title}'),
-                              ),
-                            ),
+
+                            const SizedBox(height: 48),
                           ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            ),
           ),
         ],
       ),
