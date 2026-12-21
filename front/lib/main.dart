@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'theme/app_colors.dart';
 import 'widgets/app_header.dart';
 import 'models/incident.dart';
@@ -26,9 +27,9 @@ class CyberSimApp extends StatelessWidget {
           surface: AppColors.bgSecondary,
         ),
         textTheme: ThemeData.dark().textTheme.apply(
-              bodyColor: AppColors.textPrimary,
-              displayColor: AppColors.textPrimary,
-            ),
+          bodyColor: AppColors.textPrimary,
+          displayColor: AppColors.textPrimary,
+        ),
       ),
       home: const HomeScreen(),
     );
@@ -49,7 +50,8 @@ class _HomeScreenState extends State<HomeScreen> {
     Incident(
       id: '1',
       title: 'SQL-инъекция на веб-сервере',
-      description: 'Обнаружена попытка эксплуатации уязвимости в параметре поиска',
+      description:
+          'Обнаружена попытка эксплуатации уязвимости в параметре поиска',
       timeAgo: '2 часа назад',
       status: 'В работе',
       severity: IncidentSeverity.critical,
@@ -77,7 +79,8 @@ class _HomeScreenState extends State<HomeScreen> {
       id: 's1',
       icon: '🔒',
       title: 'Анализ вредоносного ПО',
-      description: 'Изучение и анализ образца вредоносного программного обеспечения',
+      description:
+          'Изучение и анализ образца вредоносного программного обеспечения',
       level: 'Начальный',
       duration: '45 мин',
     ),
@@ -85,7 +88,8 @@ class _HomeScreenState extends State<HomeScreen> {
       id: 's2',
       icon: '🌐',
       title: 'Реагирование на DDoS',
-      description: 'Действия при распределенной атаке типа "отказ в обслуживании"',
+      description:
+          'Действия при распределенной атаке типа "отказ в обслуживании"',
       level: 'Средний',
       duration: '60 мин',
     ),
@@ -93,7 +97,8 @@ class _HomeScreenState extends State<HomeScreen> {
       id: 's3',
       icon: '🔍',
       title: 'Форензика инцидента',
-      description: 'Расследование и сбор доказательств после компрометации системы',
+      description:
+          'Расследование и сбор доказательств после компрометации системы',
       level: 'Продвинутый',
       duration: '90 мин',
     ),
@@ -105,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
       level: 'Начальный',
       duration: '30 мин',
     ),
-    ];
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -171,7 +176,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => SimulationScreen(title: _incidents[0].title),
+                                      builder: (context) => SimulationScreen(
+                                        title: _incidents[0].title,
+                                      ),
                                     ),
                                   );
                                 },
@@ -181,14 +188,18 @@ class _HomeScreenState extends State<HomeScreen> {
                             Expanded(
                               child: IncidentCard(
                                 incident: _incidents[1],
-                                onActionTap: () => debugPrint('Открыт: ${_incidents[1].title}'),
+                                onActionTap: () => debugPrint(
+                                  'Открыт: ${_incidents[1].title}',
+                                ),
                               ),
                             ),
                             const SizedBox(width: 20),
                             Expanded(
                               child: IncidentCard(
                                 incident: _incidents[2],
-                                onActionTap: () => debugPrint('Открыт: ${_incidents[2].title}'),
+                                onActionTap: () => debugPrint(
+                                  'Открыт: ${_incidents[2].title}',
+                                ),
                               ),
                             ),
                           ],
@@ -231,28 +242,32 @@ class _HomeScreenState extends State<HomeScreen> {
                             Expanded(
                               child: ScenarioCard(
                                 scenario: _scenarios[0],
-                                onStartTap: () => debugPrint('Старт: ${_scenarios[0].title}'),
+                                onStartTap: () =>
+                                    debugPrint('Старт: ${_scenarios[0].title}'),
                               ),
                             ),
                             const SizedBox(width: 20),
                             Expanded(
                               child: ScenarioCard(
                                 scenario: _scenarios[1],
-                                onStartTap: () => debugPrint('Старт: ${_scenarios[1].title}'),
+                                onStartTap: () =>
+                                    debugPrint('Старт: ${_scenarios[1].title}'),
                               ),
                             ),
                             const SizedBox(width: 20),
                             Expanded(
                               child: ScenarioCard(
                                 scenario: _scenarios[2],
-                                onStartTap: () => debugPrint('Старт: ${_scenarios[2].title}'),
+                                onStartTap: () =>
+                                    debugPrint('Старт: ${_scenarios[2].title}'),
                               ),
                             ),
                             const SizedBox(width: 20),
                             Expanded(
                               child: ScenarioCard(
                                 scenario: _scenarios[3],
-                                onStartTap: () => debugPrint('Старт: ${_scenarios[3].title}'),
+                                onStartTap: () =>
+                                    debugPrint('Старт: ${_scenarios[3].title}'),
                               ),
                             ),
                           ],
