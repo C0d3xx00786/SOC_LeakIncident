@@ -422,6 +422,3 @@ FodyWeavers.xsd
 *.msm
 *.msp
 /back/Config.cs
-
-#another trash
-/front/data/
