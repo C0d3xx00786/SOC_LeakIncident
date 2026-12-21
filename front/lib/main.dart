@@ -176,9 +176,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => SimulationScreen(
-                                        title: _incidents[0].title,
-                                      ),
+                                      builder: (context) =>
+                                          const SimulationScreen(
+                                            assetPath: 'data/soc_014.json',
+                                          ),
                                     ),
                                   );
                                 },
