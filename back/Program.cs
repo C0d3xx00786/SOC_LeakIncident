@@ -1,7 +1,7 @@
 ﻿using Dapper;
 using Npgsql;
 using System.Data;
-// 23к3к32к32к23к32к3223к23к23к2
+
 class Backend {
     static public bool SignIn(string login, string password)
     {
