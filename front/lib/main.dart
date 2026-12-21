@@ -5,6 +5,7 @@ import 'models/incident.dart';
 import 'widgets/incident_card.dart';
 import 'models/scenario.dart';
 import 'widgets/scenario_card.dart';
+import 'screens/simulation_screen.dart';
 
 void main() {
   runApp(const CyberSimApp());
@@ -162,10 +163,18 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            // Пример для первой карточки инцидента:
                             Expanded(
                               child: IncidentCard(
                                 incident: _incidents[0],
-                                onActionTap: () => debugPrint('Открыт: ${_incidents[0].title}'),
+                                onActionTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => SimulationScreen(title: _incidents[0].title),
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                             const SizedBox(width: 20),
@@ -249,7 +258,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
-
                     ],
                   ),
                 ),
