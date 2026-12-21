@@ -178,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     MaterialPageRoute(
                                       builder: (context) =>
                                           const SimulationScreen(
-                                            assetPath: 'data/soc_014.json',
+                                            assetPath: 'data/SOC-014.json',
                                           ),
                                     ),
                                   );
