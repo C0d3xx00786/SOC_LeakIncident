@@ -8,9 +8,47 @@ import 'theme/app_colors.dart';
 import 'widgets/app_header.dart';
 import 'widgets/incident_card.dart';
 import 'widgets/scenario_card.dart';
+import 'models/student_profile.dart';
 
 void main() {
   runApp(const CyberSimApp());
+}
+
+class AppRoot extends StatefulWidget {
+  const AppRoot({super.key});
+
+  @override
+  State<AppRoot> createState() => _AppRootState();
+}
+
+class _AppRootState extends State<AppRoot> {
+  StudentProfile? _currentUser;
+  bool _isTeacher = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_currentUser == null) {
+      return LoginScreen(
+        onLoginSuccess: (profile, isTeacher) {
+          setState(() {
+            _currentUser = profile;
+            _isTeacher = isTeacher;
+          });
+        },
+      );
+    }
+
+    return HomeScreen(
+      profile: _currentUser!,
+      initialTeacherMode: _isTeacher,
+      onLogout: () {
+        setState(() {
+          _currentUser = null;
+          _isTeacher = false;
+        });
+      },
+    );
+  }
 }
 
 class CyberSimApp extends StatelessWidget {
@@ -32,7 +70,7 @@ class CyberSimApp extends StatelessWidget {
           displayColor: AppColors.textPrimary,
         ),
       ),
-      home: const HomeScreen(),
+      home: const AppRoot(),
     );
   }
 }
