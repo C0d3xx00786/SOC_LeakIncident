@@ -2,6 +2,35 @@
 using Npgsql;
 using System.Text.Json;
 
+using System;
+using System.Threading.Tasks;
+
+class Program
+{
+    static async Task<int> Main(string[] args)
+    {
+        if (args.Length < 2)
+        {
+            Console.WriteLine("Не переданы логин и пароль");
+            return 1;
+        }
+
+        string login = args[0];
+        string password = args[1];
+
+        var result = await Backend.SignInAsync(login, password);
+
+        if (result.Success)
+        {
+            Console.WriteLine("OK");
+            return 0;
+        }
+
+        Console.WriteLine(result.Error ?? "Ошибка авторизации");
+        return 1;
+    }
+}
+
 public class SignInResult
 {
     public bool Success { get; }
