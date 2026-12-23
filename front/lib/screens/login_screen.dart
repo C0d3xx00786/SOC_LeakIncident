@@ -44,9 +44,17 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      final backendExe = File('backend/auth_cli.exe');
+      File? backendExe;
+      final devExe = File('../back/bin/Release/net8.0/auth_cli.exe');
+      final releaseExe = File('back/auth_cli.exe');
 
-      if (await backendExe.exists()) {
+      if (await devExe.exists()) {
+        backendExe = devExe;
+      } else if (await releaseExe.exists()) {
+        backendExe = releaseExe;
+      }
+
+      if (backendExe != null) {
         final result = await Process.run(backendExe.path, [login, password]);
         final output = result.stdout.toString().trim();
 
