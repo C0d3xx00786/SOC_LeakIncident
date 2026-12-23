@@ -3,12 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'models/incident.dart';
 import 'models/scenario.dart';
 import 'models/soc_simulation.dart';
-import 'screens/simulation_screen.dart';
-import 'theme/app_colors.dart';
+import 'models/student_profile.dart';
 import 'widgets/app_header.dart';
 import 'widgets/incident_card.dart';
 import 'widgets/scenario_card.dart';
-import 'models/student_profile.dart';
+import 'screens/simulation_screen.dart';
+import 'screens/login_screen.dart';
+import 'theme/app_colors.dart';
 
 void main() {
   runApp(const CyberSimApp());
@@ -75,7 +76,6 @@ class CyberSimApp extends StatelessWidget {
   }
 }
 
-// Вспомогательный класс для связки загруженной симуляции и пути к её файлу
 class LoadedSimItem {
   final String assetPath;
   final SocSimulation simulation;
@@ -84,7 +84,16 @@ class LoadedSimItem {
 }
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final StudentProfile profile;
+  final bool initialTeacherMode;
+  final VoidCallback onLogout;
+
+  const HomeScreen({
+    super.key,
+    required this.profile,
+    required this.initialTeacherMode,
+    required this.onLogout,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -206,7 +215,12 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: Column(
         children: [
-          AppHeader(selectedIndex: _selectedNavIndex, onNavTap: _onNavTap),
+          AppHeader(
+            selectedIndex: _selectedNavIndex,
+            onNavTap: _onNavTap,
+            name: widget.profile.name,
+            userInitials: widget.profile.initials,
+          ),
           Expanded(
             child: _isLoading
                 ? const Center(
