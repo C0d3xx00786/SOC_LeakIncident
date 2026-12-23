@@ -66,33 +66,11 @@ class _LoginScreenState extends State<LoginScreen> {
           });
           return;
         }
-      }
-
-      await Future.delayed(const Duration(milliseconds: 400));
-      final existingProfile = await StudentProfile.loadFromDisk();
-
-      if (login.toLowerCase() == 'teacher') {
-        widget.onLoginSuccess(
-          const StudentProfile(
-            name: 'Алексей Петров',
-            easyCompletedTasks: 5,
-            mediumCompletedTasks: 5,
-            hardCompletedTasks: 5,
-            scorePercent: 100,
-          ),
-          true,
-        );
       } else {
-        final profile = existingProfile.name != 'Иван Смирнов'
-            ? existingProfile
-            : StudentProfile(
-                name: login,
-                easyCompletedTasks: 1,
-                mediumCompletedTasks: 0,
-                hardCompletedTasks: 0,
-                scorePercent: 85,
-              );
-        widget.onLoginSuccess(profile, false);
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'Модуль авторизации (auth_cli.exe) не найден. Используйте гостевой вход.';
+        });
       }
     } catch (e) {
       setState(() {
@@ -100,6 +78,21 @@ class _LoginScreenState extends State<LoginScreen> {
         _errorMessage = 'Ошибка авторизации: $e';
       });
     }
+  }
+
+  Future<void> _handleGuestLogin() async {
+    final existingProfile = await StudentProfile.loadFromDisk();
+    final guestProfile = existingProfile.name != 'Иван Смирнов'
+        ? existingProfile
+        : const StudentProfile(
+            name: 'Гость (Демо)',
+            easyCompletedTasks: 0,
+            mediumCompletedTasks: 0,
+            hardCompletedTasks: 0,
+            scorePercent: 0,
+          );
+
+    widget.onLoginSuccess(guestProfile, false);
   }
 
   @override
@@ -215,6 +208,25 @@ class _LoginScreenState extends State<LoginScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+              ),
+
+              const SizedBox(height: 12),
+
+              OutlinedButton.icon(
+                onPressed: _isLoading ? null : _handleGuestLogin,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.textSecondary,
+                  side: const BorderSide(color: AppColors.border),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                icon: const Icon(Icons.person_outline, size: 18),
+                label: const Text(
+                  'Войти как гость',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                ),
               ),
             ],
           ),
