@@ -1,40 +1,47 @@
 ﻿using Dapper;
 using Npgsql;
+using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Unicode;
 
-public class SignInResult
-{
-    public bool Success { get; }
-    public string? Error { get; }
-    SignInResult(bool success, string? error)
-    {
-        Success = success;
-        Error = error;
-    }
-    public static SignInResult Ok() => new(true, null);
-    public static SignInResult Fail(string error) => new(false, error);
-}
+// return 0 - Проблем нет
+// return 1 - "Логин или пароль не заполнены"
+// return 2 - "Неверный логин или пароль"
+// return 3 - "Профиль студента не найден"
+
 public static class Backend {
-    private static string DataJsonPath =>
-        Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+    public static async Task<int> Main(string[] args) {
+        return await SignInAsync(args[0], args[1]);
+    }
+    private static string DataJsonPath() {
+        string releaseDataDir = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "data"));
+
+        if (Directory.Exists(releaseDataDir))
+            return Path.Combine(releaseDataDir, "data.json");
+        else
+            return Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
             "..", "..", "..", "..", "front", "data", "data.json"));
+    }
+        
     private static async Task WriteStudentDataAsync(StudentInfo info)
     {
         var options = new JsonSerializerOptions {
             WriteIndented = true,
-            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+            Encoder = JavaScriptEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic)
         };
         string json = JsonSerializer.Serialize(info, options);
 
-        string path = DataJsonPath;
-        await File.WriteAllTextAsync(path, json);
+        string path = DataJsonPath();
+        await File.WriteAllTextAsync(path, json, new UTF8Encoding(false));
     }
-    public static async Task<SignInResult> SignInAsync(string login, string password)
+    public static async Task<int> SignInAsync(string login, string password)
     {
         login = (login ?? "").Trim();
 
         if (login.Length == 0 || string.IsNullOrEmpty(password))
-            return SignInResult.Fail("Логин или пароль не заполнены");
+            return 1; //"Логин или пароль не заполнены"
 
         await using var db = new NpgsqlConnection(Config.connectionString);
 
@@ -48,26 +55,26 @@ public static class Backend {
             new { login = login, password = password });
 
         if (row is null)
-            return SignInResult.Fail("Неверный логин или пароль");
+            return 2; //"Неверный логин или пароль"
 
         if (row.name is null)
-            return SignInResult.Fail("Профиль студента не найден");
+            return 3; //"Профиль студента не найден"
 
         await WriteStudentDataAsync(row);
-        return SignInResult.Ok();
+        return 0;
     }
-    public static async Task<bool> WarmUpAsync() {
-        try
-        {
-            await using var db = new NpgsqlConnection(Config.connectionString);
-            var result = await db.QueryFirstOrDefaultAsync<int>("SELECT 1", commandTimeout: 5);
-            return result == 1;
-        }
-        catch (Exception)
-        {
-            return false;
-        }
-    }
+    //public static async Task<bool> WarmUpAsync() {
+    //    try
+    //    {
+    //        await using var db = new NpgsqlConnection(Config.connectionString);
+    //        var result = await db.QueryFirstOrDefaultAsync<int>("SELECT 1", commandTimeout: 5);
+    //        return result == 1;
+    //    }
+    //    catch (Exception)
+    //    {
+    //        return false;
+    //    }
+    //}
 }
 
 public class StudentInfo {
