@@ -206,11 +206,13 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     // TODO: Добавить блок статистики и отправлять средний бал
-    double avgScore = 0;
+    //double avgScore = 0;
+    /* 
     if (_completedScores.isNotEmpty) {
       final sum = _completedScores.values.reduce((a, b) => a + b);
       avgScore = sum / _completedScores.length;
     }
+    */
 
     return Scaffold(
       body: Column(
