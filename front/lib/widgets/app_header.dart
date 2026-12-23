@@ -18,7 +18,7 @@ class AppHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final navItems = ['Дашборд', 'Библиотека', 'Статистика', 'Профиль'];
+    final navItems = ['Дашборд', 'Библиотека', 'Статистика', ''];
 
     return Container(
       decoration: const BoxDecoration(
@@ -42,11 +42,11 @@ class AppHeader extends StatelessWidget {
                       colors: [AppColors.accent, AppColors.accentCyan],
                     ).createShader(bounds),
                     child: const Text(
-                      'ИБ Симулятор',
+                      'LeakIncident Simulator',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white, // Важно для работы ShaderMask
+                        color: Colors.white,
                       ),
                     ),
                   ),
@@ -141,7 +141,7 @@ class AppHeader extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                         const Text(
-                          'Иван С.',
+                          'Гость',
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
                             fontSize: 14,

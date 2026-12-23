@@ -45,7 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       File? backendExe;
-      final devExe = File('../back/bin/Release/net8.0/auth_cli.exe');
+      final devExe = File('../back/bin/Release/net11.0/back.exe');
       final releaseExe = File('back/auth_cli.exe');
 
       if (await devExe.exists()) {
