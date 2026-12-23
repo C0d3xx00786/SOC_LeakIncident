@@ -1,6 +1,9 @@
 ﻿using Dapper;
 using Npgsql;
+using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Unicode;
 
 // return 0 - Проблем нет
 // return 1 - "Логин или пароль не заполнены"
@@ -9,16 +12,15 @@ using System.Text.Json;
 
 public static class Backend {
     public static async Task<int> Main(string[] args) {
-        return await SignInAsync(args[0], args[1]);
+        return await SignInAsync("Ivan_pv41", "Kd92mZqA");
     }
     private static string DataJsonPath() {
-        string baseDirectory = AppContext.BaseDirectory;
-        string folderName = Path.GetFileName(baseDirectory);
+        string releaseDataDir = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "data"));
 
-        if (folderName.Equals("back", StringComparison.OrdinalIgnoreCase))
+        if (Directory.Exists(releaseDataDir))
+            return Path.Combine(releaseDataDir, "data.json");
+        else
             return Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
-            "..", "data", "data.json"));
-        else return Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
             "..", "..", "..", "..", "front", "data", "data.json"));
     }
         
@@ -26,12 +28,13 @@ public static class Backend {
     {
         var options = new JsonSerializerOptions {
             WriteIndented = true,
-            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+            Encoder = JavaScriptEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic)
         };
         string json = JsonSerializer.Serialize(info, options);
 
         string path = DataJsonPath();
-        await File.WriteAllTextAsync(path, json);
+        await File.WriteAllTextAsync(path, json, new UTF8Encoding(false));
     }
     public static async Task<int> SignInAsync(string login, string password)
     {
