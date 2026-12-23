@@ -12,7 +12,7 @@ using System.Text.Unicode;
 
 public static class Backend {
     public static async Task<int> Main(string[] args) {
-        return await SignInAsync("Ivan_pv41", "Kd92mZqA");
+        return await SignInAsync(args[0], args[1]);
     }
     private static string DataJsonPath() {
         string releaseDataDir = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "data"));
