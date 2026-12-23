@@ -130,9 +130,9 @@ class AppHeader extends StatelessWidget {
                             ),
                           ),
                           alignment: Alignment.center,
-                          child: const Text(
-                            'ИС',
-                            style: TextStyle(
+                          child: Text(
+                            userInitials,
+                            style: const TextStyle(
                               color: AppColors.bgPrimary,
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
@@ -140,9 +140,9 @@ class AppHeader extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        const Text(
-                          'Гость',
-                          style: TextStyle(
+                        Text(
+                          name,
+                          style: const TextStyle(
                             fontWeight: FontWeight.w500,
                             fontSize: 14,
                           ),

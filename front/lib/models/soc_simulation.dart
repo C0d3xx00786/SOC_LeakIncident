@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 
 class SocSimulation {
@@ -22,8 +24,14 @@ class SocSimulation {
     required this.task2,
   });
 
-  static Future<SocSimulation> loadFromAsset(String assetPath) async {
-    final jsonString = await rootBundle.loadString(assetPath);
+  static Future<SocSimulation> loadFromAsset(String path) async {
+    String jsonString;
+    final file = File(path);
+    if (await file.exists()) {
+      jsonString = await file.readAsString();
+    } else {
+      jsonString = await rootBundle.loadString(path);
+    }
     final Map<String, dynamic> jsonMap = json.decode(jsonString);
     return SocSimulation.fromJson(jsonMap);
   }
@@ -48,7 +56,8 @@ class SocSimulation {
 
 class DigitalEvidence {
   final String name;
-  final bool isTable; // true для MAIL_REVIEW / BROWSER_SOURCE, false для сырых логов
+  final bool
+  isTable; // true для MAIL_REVIEW / BROWSER_SOURCE, false для сырых логов
   final List<Map<String, String>> tableRows;
   final List<String> logLines;
 
@@ -135,10 +144,7 @@ class MitreTask {
   final List<MitreRow> mixedRows;
   final List<String> correctSequence;
 
-  const MitreTask({
-    required this.mixedRows,
-    required this.correctSequence,
-  });
+  const MitreTask({required this.mixedRows, required this.correctSequence});
 
   factory MitreTask.fromJson(Map<String, dynamic> json) {
     return MitreTask(

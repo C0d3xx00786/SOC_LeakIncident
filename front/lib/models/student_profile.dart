@@ -31,7 +31,7 @@ class StudentProfile {
 
   factory StudentProfile.fromJson(Map<String, dynamic> json) {
     return StudentProfile(
-      name: json['name'] ?? 'Студент ИБ',
+      name: json['name']?.toString() ?? 'Студент ИБ',
       easyCompletedTasks: (json['easy_completed_tasks'] as num?)?.toInt() ?? 0,
       mediumCompletedTasks:
           (json['medium_completed_tasks'] as num?)?.toInt() ?? 0,
@@ -40,24 +40,26 @@ class StudentProfile {
     );
   }
 
-  static Future<StudentProfile> loadFromDisk() async {
+  static Future<StudentProfile?> loadFromDisk() async {
     try {
-      final file = File('data/data.json');
-      if (await file.exists()) {
-        final content = await file.readAsString();
-        final Map<String, dynamic> jsonMap = json.decode(content);
-        return StudentProfile.fromJson(jsonMap);
+      final exeDir = File(Platform.resolvedExecutable).parent.path;
+      final candidates = [
+        File('$exeDir/data/data.json'),
+        File('data/data.json'),
+      ];
+
+      for (final file in candidates) {
+        if (await file.exists()) {
+          final content = await file.readAsString();
+          final decoded = json.decode(content);
+          if (decoded is Map<String, dynamic>) {
+            return StudentProfile.fromJson(decoded);
+          }
+        }
       }
     } catch (e) {
       debugPrint('Ошибка чтения data/data.json: $e');
     }
-
-    return const StudentProfile(
-      name: 'Иван Смирнов',
-      easyCompletedTasks: 0,
-      mediumCompletedTasks: 0,
-      hardCompletedTasks: 0,
-      scorePercent: 0,
-    );
+    return null;
   }
 }

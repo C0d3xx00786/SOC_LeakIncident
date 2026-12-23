@@ -44,63 +44,109 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
+      final exeDir = File(Platform.resolvedExecutable).parent.path;
       File? backendExe;
-      final devExe = File('../back/bin/Release/net11.0/back.exe');
-      final releaseExe = File('back/auth_cli.exe');
 
-      if (await devExe.exists()) {
-        backendExe = devExe;
-      } else if (await releaseExe.exists()) {
-        backendExe = releaseExe;
+      final backDirs = [Directory('$exeDir/back'), Directory('back')];
+
+      for (final dir in backDirs) {
+        if (await dir.exists()) {
+          final exeFiles = dir
+              .listSync()
+              .whereType<File>()
+              .where((f) => f.path.toLowerCase().endsWith('.exe'))
+              .toList();
+          if (exeFiles.isNotEmpty) {
+            backendExe = exeFiles.first;
+            break;
+          }
+        }
       }
 
-      if (backendExe != null) {
-        final result = await Process.run(backendExe.path, [login, password]);
-        final output = result.stdout.toString().trim();
+      if (backendExe == null) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'Не найден .exe бэкенда в папке $exeDir\\back';
+        });
+        return;
+      }
 
-        if (result.exitCode == 0 && output == 'OK') {
-          final profile = await StudentProfile.loadFromDisk();
+      final result = await Process.run(backendExe.path, [
+        login,
+        password,
+      ], workingDirectory: backendExe.parent.path);
+
+      /*
+      if (result.exitCode == 0) {
+        final profile = await StudentProfile.loadFromDisk();
+        if (profile != null) {
           widget.onLoginSuccess(
             profile,
             login.toLowerCase().contains('teacher'),
           );
-          return;
         } else {
           setState(() {
             _isLoading = false;
-            _errorMessage = output.isNotEmpty
-                ? output
-                : 'Неверный логин или пароль';
+            _errorMessage =
+                'Вход успешен, но C# не создал файл $exeDir\\data\\data.json';
           });
-          return;
+        }
+        */
+      if (result.exitCode == 0) {
+        final profile = await StudentProfile.loadFromDisk();
+        if (profile != null) {
+          widget.onLoginSuccess(
+            profile,
+            login.toLowerCase().contains('teacher'),
+          );
+        } else {
+          setState(() {
+            _isLoading = false;
+            _errorMessage = 'Вход успешен, но файл data/data.json не найден';
+          });
         }
       } else {
+        String errorText;
+        switch (result.exitCode) {
+          case 1:
+            errorText = 'Логин или пароль не заполнены';
+            break;
+          case 2:
+            errorText = 'Неверный логин или пароль';
+            break;
+          case 3:
+            errorText = 'Профиль студента не найден';
+            break;
+          default:
+            final stderrText = result.stderr.toString().trim();
+            errorText = stderrText.isNotEmpty
+                ? 'Ошибка C#: ${stderrText.split('\n').first}'
+                : 'Ошибка авторизации (код ${result.exitCode})';
+        }
         setState(() {
           _isLoading = false;
-          _errorMessage = 'Модуль авторизации (auth_cli.exe) не найден. Используйте гостевой вход.';
+          _errorMessage = errorText;
         });
       }
     } catch (e) {
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Ошибка авторизации: $e';
+        _errorMessage = 'Ошибка запуска процесса: $e';
       });
     }
   }
 
-  Future<void> _handleGuestLogin() async {
-    final existingProfile = await StudentProfile.loadFromDisk();
-    final guestProfile = existingProfile.name != 'Иван Смирнов'
-        ? existingProfile
-        : const StudentProfile(
-            name: 'Гость (Демо)',
-            easyCompletedTasks: 0,
-            mediumCompletedTasks: 0,
-            hardCompletedTasks: 0,
-            scorePercent: 0,
-          );
-
-    widget.onLoginSuccess(guestProfile, false);
+  void _handleGuestLogin() {
+    widget.onLoginSuccess(
+      const StudentProfile(
+        name: 'Гость (Демо)',
+        easyCompletedTasks: 0,
+        mediumCompletedTasks: 0,
+        hardCompletedTasks: 0,
+        scorePercent: 0,
+      ),
+      false,
+    );
   }
 
   @override
@@ -137,7 +183,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 28),
-
               TextField(
                 controller: _loginController,
                 decoration: InputDecoration(
@@ -151,7 +196,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-
               TextField(
                 controller: _passwordController,
                 obscureText: _obscurePassword,
@@ -175,7 +219,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
-
               if (_errorMessage != null) ...[
                 const SizedBox(height: 14),
                 Text(
@@ -187,9 +230,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   textAlign: TextAlign.center,
                 ),
               ],
-
               const SizedBox(height: 24),
-
               FilledButton(
                 onPressed: _isLoading ? null : _handleLogin,
                 style: FilledButton.styleFrom(
@@ -217,9 +258,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
               ),
-
               const SizedBox(height: 12),
-
               OutlinedButton.icon(
                 onPressed: _isLoading ? null : _handleGuestLogin,
                 style: OutlinedButton.styleFrom(

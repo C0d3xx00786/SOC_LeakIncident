@@ -58,7 +58,7 @@ class CyberSimApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'ИБ Симулятор',
+      title: 'LeakIncident Simulator',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: AppColors.bgPrimary,
@@ -109,11 +109,11 @@ class _HomeScreenState extends State<HomeScreen> {
     ////'data/soc_054.json',
     ////'data/soc_074.json',
     ////'data/soc_081.json',
-    'data/SOC-014.json',
-    'data/SOC-026.json',
-    'data/SOC-054.json',
-    'data/SOC-074.json',
-    'data/SOC-081.json',
+    'data/levels/SOC-014.json',
+    'data/levels/SOC-026.json',
+    'data/levels/SOC-054.json',
+    'data/levels/SOC-074.json',
+    'data/levels/SOC-081.json',
   ];
 
   List<LoadedSimItem> _loadedSims = [];
